@@ -149,9 +149,16 @@ def build_executable(build: Path) -> Path:
     log_path = build / "package.log"
     try:
         with log_path.open("w", encoding="utf-8") as log:
-            subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+            subprocess.run(
+                command,
+                cwd=ROOT,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                check=True,
+            )
     except subprocess.CalledProcessError:
-        print("\n".join(log_path.read_text(encoding="utf-8").splitlines()[-50:]), file=sys.stderr)
+        print("\n".join(log_path.read_text(encoding="utf-8", errors="replace").splitlines()[-50:]), file=sys.stderr)
         raise
     return ROOT / APP_EXECUTABLE
 
