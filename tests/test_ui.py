@@ -8,11 +8,11 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QCoreApplication, QEvent
+from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QStyle, QStyleOptionSpinBox
 
-from clue_recorder.dialogs import FriendDialog, ImportDialog
+from clue_recorder.dialogs import EntryDialog, FriendDialog, ImportDialog
 from clue_recorder.legacy import parse_legacy
 from clue_recorder.storage import Store
 from clue_recorder.style import apply_theme
@@ -115,6 +115,35 @@ class UiTests(unittest.TestCase):
         self.assertIn("累计收到 3", dialog.summary.text())
         self.assertIn("历史日期未知", dialog.recent_label.text())
         self.assertTrue(self.store.friend(fid).is_inactive())
+        dialog.deleteLater()
+
+    def test_spin_buttons_render_visible_arrows_and_change_quantity(self):
+        dialog = EntryDialog(self.store.friend(self.ids["好友甲"]), self.window)
+        dialog.show()
+        self.app.processEvents()
+        spin = dialog.quantity
+        option = QStyleOptionSpinBox()
+        spin.initStyleOption(option)
+        up = spin.style().subControlRect(QStyle.ComplexControl.CC_SpinBox, option, QStyle.SubControl.SC_SpinBoxUp, spin)
+        down = spin.style().subControlRect(
+            QStyle.ComplexControl.CC_SpinBox, option, QStyle.SubControl.SC_SpinBoxDown, spin
+        )
+        self.assertGreaterEqual(up.width(), 20)
+        self.assertGreaterEqual(up.height(), 14)
+        image = spin.grab().toImage()
+        for rect in [up, down]:
+            center = rect.center()
+            dark_pixels = sum(
+                image.pixelColor(x, y).lightness() < 170
+                for x in range(center.x() - 5, center.x() + 6)
+                for y in range(center.y() - 4, center.y() + 5)
+            )
+            self.assertGreater(dark_pixels, 8, "The arrow glyph must be visibly rendered")
+        QTest.mouseClick(spin, Qt.MouseButton.LeftButton, pos=up.center())
+        self.assertEqual(spin.value(), 2)
+        QTest.mouseClick(spin, Qt.MouseButton.LeftButton, pos=down.center())
+        self.assertEqual(spin.value(), 1)
+        dialog.close()
         dialog.deleteLater()
 
 

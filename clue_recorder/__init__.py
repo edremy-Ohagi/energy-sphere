@@ -1,6 +1,6 @@
-"""edremy's Clue Recorder: a local Arknights clue ledger."""
+"""edremy's Arknights Clue Recorder: a local clue ledger."""
 
-__version__ = "1.0.0"
-APP_NAME = "edremy's Clue Recorder"
-APP_SLUG = "edremys-Clue-Recorder"
-APP_EXECUTABLE = "EdremysClueRecorder.exe"
+__version__ = "1.0.1"
+APP_NAME = "edremy's Arknights Clue Recorder"
+APP_SLUG = "edremys-Arknights-Clue-Recorder"
+APP_EXECUTABLE = "EdremysArknightsClueRecorder.exe"

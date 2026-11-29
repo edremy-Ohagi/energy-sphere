@@ -6,11 +6,35 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from build_release import PUBLIC_FILES, create_release_archive, write_checksums
+from build_release import PUBLIC_FILES, create_release_archive, prune_old_artifacts, write_checksums
 from clue_recorder import APP_EXECUTABLE
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_cleanup_preserves_current_program_and_user_files(self):
+        with tempfile.TemporaryDirectory(prefix="clue-cleanup-") as temporary:
+            root = Path(temporary)
+            names = [
+                "ClueRecorder.exe",
+                "EdremysClueRecorder.exe",
+                APP_EXECUTABLE,
+                "data/clues.sqlite3",
+                "Ar.txt",
+                "release/my-backup.zip",
+                "release/edremys-Clue-Recorder-1.0.0-Windows-x64.zip",
+                "release/edremys-Arknights-Clue-Recorder-1.0.0-Windows-x64.zip",
+                "release/edremys-Arknights-Clue-Recorder-1.0.1-Windows-x64.zip",
+            ]
+            for name in names:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"fixture")
+            current = root / names[-1]
+            removed = prune_old_artifacts(root, current)
+            self.assertEqual(len(removed), 4)
+            for name in [APP_EXECUTABLE, "data/clues.sqlite3", "Ar.txt", "release/my-backup.zip", names[-1]]:
+                self.assertTrue((root / name).exists())
+
     def test_distribution_excludes_personal_files_even_when_they_exist(self):
         with tempfile.TemporaryDirectory(prefix="clue-release-") as temporary:
             root = Path(temporary)

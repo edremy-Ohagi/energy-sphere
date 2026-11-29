@@ -1,7 +1,7 @@
 [project]
-name = "edremys-clue-recorder"
-version = "1.0.0"
-description = "edremy's Clue Recorder — a local Arknights clue exchange ledger"
+name = "edremys-arknights-clue-recorder"
+version = "1.0.1"
+description = "edremy's Arknights Clue Recorder — a local clue exchange ledger"
 requires-python = ">=3.10"
 dependencies = ["PySide6==6.12.0"]
 

@@ -149,6 +149,9 @@ class MainWindow(QMainWindow):
             ("已归档", "archived"),
         ]:
             self.filter.addItem(title, value)
+        self.filter.setItemData(
+            4, "归档会移出常用列表与顶部统计，保留全部记录，可在此筛选后恢复。", Qt.ItemDataRole.ToolTipRole
+        )
         self.filter.currentIndexChanged.connect(lambda: self.refresh())
         self.collapse = QCheckBox("折叠不活跃")
         self.collapse.setChecked(self.store.setting("collapse_inactive") == "1")
@@ -417,7 +420,7 @@ class MainWindow(QMainWindow):
         for widget in [self.receive_button, self.send_button, self.pair_button, self.entry_button]:
             widget.setEnabled(f is not None and not f.archived)
         if f:
-            state = f.inactivity_reason(self.store.threshold) or "活跃"
+            state = "已归档（保留历史，可恢复）" if f.archived else f.inactivity_reason(self.store.threshold) or "活跃"
             self.selection_hint.setText(f"{f.name}    ·    差值 {f.balance:+d}    ·    {state}")
         else:
             self.selection_hint.setText("选中一位好友，开始记账")
@@ -529,7 +532,7 @@ class MainWindow(QMainWindow):
         )
         menu.addSeparator()
         menu.addAction(
-            "恢复已归档好友" if friend.archived else "归档好友（保留全部记录）",
+            "恢复已归档好友" if friend.archived else "归档好友（移出常用列表，可恢复）",
             lambda: self.change_flags(friend.id, archived=not friend.archived),
         )
         menu.exec(point if point is not None else self.state_button.mapToGlobal(self.state_button.rect().bottomLeft()))

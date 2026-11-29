@@ -1,10 +1,10 @@
-# edremy's Clue Recorder
+# edremy's Arknights Clue Recorder
 
 一个用于《明日方舟》的离线 Windows 桌面账本，记录好友线索往来，并按“累计收到 − 累计送出”安排回赠优先级。
 
 ## 开始使用
 
-从 [Releases](https://github.com/edremy-Ohagi/energy-sphere/releases/latest) 下载 Windows x64 ZIP，完整解压到可写文件夹后，双击 **EdremysClueRecorder.exe** 或 **启动线索记录器.cmd**。打包版无需安装 Python。
+从 [Releases](https://github.com/edremy-Ohagi/energy-sphere/releases/latest) 下载 Windows x64 ZIP，完整解压到可写文件夹后，双击 **EdremysArknightsClueRecorder.exe** 或 **启动线索记录器.cmd**。打包版无需安装 Python。
 
 发行包不附带个人账本，首次启动会创建空账本。可以直接添加好友，或通过“备份与设置”导入自己的旧文本。`examples/Ar.example.txt` 是完全虚构的格式示例，供试用和测试使用。
 
@@ -39,6 +39,8 @@
 | 已归档 | 保留全部数据，从常用名单和顶部统计中移除 | 筛选“已归档”后恢复 |
 
 “恢复自动判断”会清除手动不活跃、关系丢失和原记录不活跃标记。之后仍依据真实往来日期／开始观察日期判断；如果已经超过阈值，仍会是不活跃。
+
+“归档”用于把暂时不管理的好友移出常用列表和顶部统计，好友及全部往来历史仍保留。切换筛选到“已归档”即可查看并恢复。不活跃好友则仍然显示在常用账本的底部。
 
 活跃状态表示账本中的往来情况，不代表游戏登录状态。
 
@@ -110,7 +112,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe build_release.py
 ```
 
-打包脚本在 `build/public/bin` 生成 `EdremysClueRecorder.exe`，在 `release/public` 生成 `edremys-Clue-Recorder-1.0.0-Windows-x64.zip` 和 `SHA256SUMS.txt`。打包使用明确的文件清单，不读取或收录本地 `data`、原始 `Ar.txt`、备份、日志和凭据。
+打包脚本在项目根目录生成 `EdremysArknightsClueRecorder.exe`，在 `release` 生成当前版本的 Windows x64 ZIP 和 `SHA256SUMS.txt`。编译中间文件使用系统临时目录，结束后自动删除；成功打包后会删除已知的旧程序文件名和过期发行 ZIP，只保留当前版本。个人账本和备份保存在 `data` 中，不参与这项清理。
+
+打包使用明确的文件清单，不读取或收录本地 `data`、原始 `Ar.txt`、备份、日志和凭据。
 
 自动化测试全部使用虚构数据，不依赖个人 `Ar.txt`。`.gitignore` 排除了个人数据、环境文件、私钥、构建产物和本机测试输出；EXE 和 ZIP 通过 Release 分发，不提交到源码历史。
 
@@ -120,7 +124,7 @@ python -m venv .venv
 
 ## 版本与来源
 
-当前版本 **1.0.0（2026-11-29）**，更新记录见 `CHANGELOG.md`。本项目根据用户的记账格式独立实现，没有复制调查中其他项目的源码或游戏素材。第三方运行组件说明见 `THIRD_PARTY_NOTICES.md`。这是玩家自用工具，与游戏官方无关。
+当前版本 **1.0.1（2026-11-29）**，更新记录见 `CHANGELOG.md`。本项目根据用户的记账格式独立实现，没有复制调查中其他项目的源码或游戏素材。第三方运行组件说明见 `THIRD_PARTY_NOTICES.md`。这是玩家自用工具，与游戏官方无关。
 
 ## 相似优秀项目
 

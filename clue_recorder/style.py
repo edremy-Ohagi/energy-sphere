@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPen, QPixmap
 
@@ -23,7 +25,23 @@ QPushButton#send { background: #fff2e1; color: #9b5b11; border-color: #f1d9b4; f
 QLineEdit, QSpinBox, QComboBox, QDateTimeEdit { background: white; border: 1px solid #d7e1ea;
     border-radius: 7px; padding: 7px 9px; min-height: 20px; selection-background-color: #c5e7e1; }
 QLineEdit:focus, QPlainTextEdit:focus, QSpinBox:focus { border-color: #16877b; }
-QComboBox::drop-down { width: 22px; border: none; }
+QSpinBox, QDoubleSpinBox, QDateTimeEdit { padding-right: 32px; }
+QSpinBox::up-button, QDoubleSpinBox::up-button, QDateTimeEdit::up-button {
+    subcontrol-origin: border; subcontrol-position: top right; width: 25px; height: 17px;
+    background: #eaf0f5; border-left: 1px solid #c5d2df; border-top-right-radius: 6px; }
+QSpinBox::down-button, QDoubleSpinBox::down-button, QDateTimeEdit::down-button {
+    subcontrol-origin: border; subcontrol-position: bottom right; width: 25px; height: 17px;
+    background: #eaf0f5; border-left: 1px solid #c5d2df; border-bottom-right-radius: 6px; }
+QSpinBox::up-button:hover, QSpinBox::down-button:hover,
+QDoubleSpinBox::up-button:hover, QDoubleSpinBox::down-button:hover,
+QDateTimeEdit::up-button:hover, QDateTimeEdit::down-button:hover { background: #cfe7e0; }
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow, QDateTimeEdit::up-arrow {
+    image: url("@ASSET_ROOT@/chevron-up.svg"); width: 10px; height: 7px; }
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow, QDateTimeEdit::down-arrow {
+    image: url("@ASSET_ROOT@/chevron-down.svg"); width: 10px; height: 7px; }
+QComboBox::drop-down, QDateTimeEdit::drop-down { width: 25px; border: none; }
+QComboBox::down-arrow, QDateTimeEdit::down-arrow {
+    image: url("@ASSET_ROOT@/chevron-down.svg"); width: 10px; height: 7px; }
 QPlainTextEdit { background: white; border: 1px solid #d7e1ea; border-radius: 8px;
     padding: 10px; selection-background-color: #c5e7e1; }
 QTabWidget::pane { border: none; background: transparent; }
@@ -72,7 +90,8 @@ def apply_theme(app):
         palette.setColor(QPalette.ColorGroup.Disabled, role, QColor("#a9b4bf"))
     app.setPalette(palette)
     app.setFont(QFont("Microsoft YaHei UI", 10))
-    app.setStyleSheet(STYLE)
+    assets = (Path(__file__).resolve().parent / "assets").as_posix()
+    app.setStyleSheet(STYLE.replace("@ASSET_ROOT@", assets))
 
 
 def app_icon() -> QIcon:
