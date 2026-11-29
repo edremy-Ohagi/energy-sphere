@@ -1,0 +1,122 @@
+from __future__ import annotations
+
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from PySide6.QtCore import QCoreApplication, QEvent
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from clue_recorder.dialogs import FriendDialog, ImportDialog
+from clue_recorder.legacy import parse_legacy
+from clue_recorder.storage import Store
+from clue_recorder.style import apply_theme
+from clue_recorder.window import MainWindow
+
+
+class UiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+        apply_theme(cls.app)
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="clue-ui-")
+        self.path = Path(self.temp.name) / "data" / "clues.sqlite3"
+        self.store = Store(self.path, auto_backup=False)
+        self.data = parse_legacy("@旧好友11\n=====\n@@好友乙111\n好友甲11")
+        self.store.import_legacy(self.data)
+        self.window = MainWindow(self.store)
+        self.window.show()
+        self.app.processEvents()
+        self.ids = {f.name: f.id for f in self.store.list_friends()}
+
+    def tearDown(self):
+        self.window.close()
+        self.window.deleteLater()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        self.app.processEvents()
+        self.temp.cleanup()
+
+    def test_grouping_stable_selection_quick_entry_and_undo(self):
+        self.assertEqual(self.window._row_ids, [self.ids[n] for n in ["好友乙", "好友甲", "旧好友"]])
+        fid = self.ids["好友乙"]
+        self.window.select_friend(fid)
+        for _ in range(3):
+            self.window.send_button.click()
+        self.window.refresh()
+        self.assertEqual(self.window.selected_id(), fid)
+        self.assertEqual(self.store.friend(fid).balance, -1)
+        self.assertEqual(self.window._row_ids[:2], [self.ids["好友甲"], fid])
+        self.window.undo_button.click()
+        self.assertEqual(self.store.friend(fid).balance, 0)
+        self.window.pair_button.click()
+        self.assertEqual((self.store.friend(fid).received, self.store.friend(fid).sent), (6, 6))
+
+    def test_filters_collapse_and_lost_relationship(self):
+        self.window.collapse.setChecked(True)
+        self.assertNotIn(self.ids["旧好友"], self.window._row_ids)
+        self.window.filter.setCurrentIndex(2)
+        self.assertEqual(self.window._row_ids, [self.ids["旧好友"]])
+        self.window.change_flags(self.ids["好友乙"], relationship_lost=True)
+        self.window.filter.setCurrentIndex(3)
+        self.assertEqual(self.window._row_ids, [self.ids["好友乙"]])
+        self.window.search.setText("不存在")
+        self.assertEqual(self.window._row_ids, [])
+        self.assertFalse(self.window.receive_button.isEnabled())
+
+    def test_memo_autosaves_and_preserves_plain_text(self):
+        self.window.tabs.setCurrentIndex(1)
+        text = "任意备忘录\n@不会被解析为好友 #标签\n<script>只是文字</script> 🌱"
+        self.window.memo.setPlainText(text)
+        self.assertTrue(self.window._memo_dirty)
+        QTest.qWait(750)
+        self.assertFalse(self.window._memo_dirty)
+        self.assertEqual(self.store.setting("memo"), text)
+        self.window.memo.setPlainText(text + "\n关闭前的一行")
+        self.window.flush_memo()
+        self.assertEqual(self.store.setting("memo"), text + "\n关闭前的一行")
+
+    def test_detail_edits_flags_and_opening_without_new_history(self):
+        friend = self.store.friend(self.ids["好友甲"])
+        dialog = FriendDialog(self.store, friend, self.window)
+        dialog.name.setText("改名后的好友")
+        dialog.lost.setChecked(True)
+        dialog.manual.setChecked(True)
+        dialog.received.setValue(12)
+        dialog.accept()
+        self.window.refresh()
+        friend = self.store.friend(friend.id)
+        self.assertEqual(friend.name, "改名后的好友")
+        self.assertEqual(friend.received, 12)
+        self.assertTrue(friend.relationship_lost and friend.manual_inactive)
+        self.assertIsNone(friend.last_exchange)
+        self.assertEqual(self.store.entries(friend.id), [])
+        preview = ImportDialog(self.data, self.window)
+        preview.show()
+        self.app.processEvents()
+        preview.close()
+        dialog.deleteLater()
+        preview.deleteLater()
+
+    def test_void_entry_refreshes_detail_summary_and_activity(self):
+        fid = self.ids["旧好友"]
+        self.store.add_entry(fid, "receive", 4)
+        dialog = FriendDialog(self.store, self.store.friend(fid), self.window)
+        self.assertIn("累计收到 7", dialog.summary.text())
+        dialog.history.selectRow(0)
+        with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
+            dialog.void_selected()
+        self.assertIn("累计收到 3", dialog.summary.text())
+        self.assertIn("历史日期未知", dialog.recent_label.text())
+        self.assertTrue(self.store.friend(fid).is_inactive())
+        dialog.deleteLater()
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,16 @@
+[project]
+name = "edremys-clue-recorder"
+version = "1.0.0"
+description = "edremy's Clue Recorder — a local Arknights clue exchange ledger"
+requires-python = ">=3.10"
+dependencies = ["PySide6==6.12.0"]
+
+[project.optional-dependencies]
+dev = ["pyinstaller==6.22.3", "ruff==0.17.6"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
