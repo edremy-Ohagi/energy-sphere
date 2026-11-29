@@ -121,3 +121,8 @@ python -m venv .venv
 ## 版本与来源
 
 当前版本 **1.0.0（2026-11-29）**，更新记录见 `CHANGELOG.md`。本项目根据用户的记账格式独立实现，没有复制调查中其他项目的源码或游戏素材。第三方运行组件说明见 `THIRD_PARTY_NOTICES.md`。这是玩家自用工具，与游戏官方无关。
+
+## 相似优秀项目
+
+[qiumuyang/arknights-clue-tracker: Track Arknights clue exchange between players with ranked suggestions based on reciprocity and balance.](https://github.com/qiumuyang/arknights-clue-tracker)
+该仓库与本仓库不同的是，实现了推荐算法，根据多个变量，综合时间、频率、有效缺失线索、数量等综合考量。
