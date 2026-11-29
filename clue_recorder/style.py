@@ -8,11 +8,14 @@ QWidget { font-family: 'Microsoft YaHei UI', 'Segoe UI'; font-size: 13px; color:
 QMainWindow, QDialog { background: #f3f6fa; }
 QLabel { background: transparent; }
 QLabel#eyebrow { color: #16877b; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
-QLabel#title { font-size: 27px; font-weight: 700; color: #182b40; }
+QLabel#title { font-size: 21px; font-weight: 700; color: #182b40; }
 QLabel#muted { color: #6d7d90; }
 QLabel#sectionTitle { font-size: 17px; font-weight: 700; }
 QFrame#card { background: white; border: 1px solid #e1e8f0; border-radius: 12px; }
-QLabel#statValue { font-size: 27px; font-weight: 700; color: #163f50; }
+QFrame#summaryStrip { background: #e9f3f0; border-radius: 7px; }
+QFrame#summaryStrip QLabel { font-size: 12px; }
+QFrame#summaryStrip QLabel#statValue { font-size: 17px; font-weight: 700; color: #137f75; }
+QLabel#selectionText { font-weight: 700; color: #264658; }
 QPushButton, QToolButton { background: white; border: 1px solid #d7e1ea; border-radius: 7px;
     padding: 8px 13px; color: #354960; }
 QPushButton:hover, QToolButton:hover { background: #eaf2f6; border-color: #adbfcd; }
@@ -45,15 +48,15 @@ QComboBox::down-arrow, QDateTimeEdit::down-arrow {
 QPlainTextEdit { background: white; border: 1px solid #d7e1ea; border-radius: 8px;
     padding: 10px; selection-background-color: #c5e7e1; }
 QTabWidget::pane { border: none; background: transparent; }
-QTabBar::tab { background: transparent; color: #7a8999; padding: 12px 20px; border-bottom: 3px solid transparent; }
+QTabBar::tab { background: transparent; color: #7a8999; padding: 8px 16px; border-bottom: 3px solid transparent; }
 QTabBar::tab:selected { color: #137f75; border-bottom: 3px solid #137f75; font-weight: 700; }
 QTabBar::tab:hover { color: #137f75; }
 QTableWidget { background: white; alternate-background-color: #f9fbfd; border: 1px solid #e1e8f0;
     border-radius: 8px; gridline-color: #f0f3f7; selection-background-color: #dcefeb;
     selection-color: #173e3a; outline: none; }
-QTableWidget::item { padding: 7px 9px; border-bottom: 1px solid #eef2f6; }
+QTableWidget::item { padding: 3px 9px; border-bottom: 1px solid #eef2f6; }
 QTableWidget::item:selected { background: #dcefeb; color: #173e3a; }
-QHeaderView::section { background: #eef3f7; color: #5a6f84; padding: 10px 9px;
+QHeaderView::section { background: #eef3f7; color: #5a6f84; padding: 8px 9px;
     border: none; border-bottom: 1px solid #dde5ee; font-weight: 700; }
 QStatusBar { background: #eaf0f5; color: #64778c; }
 QStatusBar::item { border: none; }

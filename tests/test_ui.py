@@ -58,6 +58,22 @@ class UiTests(unittest.TestCase):
         self.window.pair_button.click()
         self.assertEqual((self.store.friend(fid).received, self.store.friend(fid).sent), (6, 6))
 
+    def test_table_space_density_and_statistics(self):
+        self.window.resize(1160, 850)
+        self.app.processEvents()
+        self.assertGreaterEqual(self.window.table.viewport().height(), 500)
+        self.assertEqual([w.text() for w in self.window.stat_values], ["2", "1", "10", "7"])
+        fid = self.ids["好友乙"]
+        self.window.select_friend(fid)
+        row = self.window.table.currentRow()
+        self.assertEqual(self.window.table.rowHeight(row), 32)
+        self.window.compact.setChecked(False)
+        self.assertEqual(self.window.selected_id(), fid)
+        self.assertEqual(self.window.table.rowHeight(self.window.table.currentRow()), 43)
+        self.window.resize(920, 640)
+        self.app.processEvents()
+        self.assertGreaterEqual(self.window.table.viewport().height(), 280)
+
     def test_filters_collapse_and_lost_relationship(self):
         self.window.collapse.setChecked(True)
         self.assertNotIn(self.ids["旧好友"], self.window._row_ids)

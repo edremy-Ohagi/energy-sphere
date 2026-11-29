@@ -2,6 +2,21 @@
 
 一个用于《明日方舟》的离线 Windows 桌面账本，记录好友线索往来，并按“累计收到 − 累计送出”安排回赠优先级。
 
+## 界面预览
+
+统计信息收进页签右侧，主要空间留给好友账本。默认使用紧凑行距，也可取消勾选“紧凑行距”切换到宽松显示。下列截图中的好友、UID、数量与备忘录均为虚构演示数据。
+
+![好友账本：紧凑统计、大表格、差值排序与快速记账](docs/images/ledger.png)
+
+<details>
+<summary>查看好友详情与总备忘录</summary>
+
+![好友详情：期初数量、状态与往来记录](docs/images/friend-details.png)
+
+![总备忘录：自由文字与自动保存](docs/images/memo.png)
+
+</details>
+
 ## 开始使用
 
 从 [Releases](https://github.com/edremy-Ohagi/energy-sphere/releases/latest) 下载 Windows x64 ZIP，完整解压到可写文件夹后，双击 **EdremysArknightsClueRecorder.exe** 或 **启动线索记录器.cmd**。打包版无需安装 Python。
@@ -120,11 +135,13 @@ python -m venv .venv
 
 模块划分：`domain.py` 负责统计与活跃规则，`legacy.py` 解析旧格式，`storage.py` 管理事务和备份，`dialogs.py`／`window.py` 负责界面，`app.py` 负责启动与单实例控制。
 
+文档截图可运行 `scripts/capture_screenshots.py` 重新生成。脚本只使用临时数据库和虚构数据，不读取个人账本。
+
 异常日志在 `data/logs/app.log`。可用 `--check --report-file report.json` 让打包版在不打开窗口的情况下输出检查报告。
 
 ## 版本与来源
 
-当前版本 **1.0.1（2026-11-29）**，更新记录见 `CHANGELOG.md`。本项目根据用户的记账格式独立实现，没有复制调查中其他项目的源码或游戏素材。第三方运行组件说明见 `THIRD_PARTY_NOTICES.md`。这是玩家自用工具，与游戏官方无关。
+当前版本 **1.0.2（2026-11-29）**，更新记录见 `CHANGELOG.md`。本项目根据用户的记账格式独立实现，没有复制调查中其他项目的源码或游戏素材。第三方运行组件说明见 `THIRD_PARTY_NOTICES.md`。这是玩家自用工具，与游戏官方无关。
 
 ## 相似优秀项目
 

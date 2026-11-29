@@ -15,7 +15,16 @@ from pathlib import Path
 from clue_recorder import APP_EXECUTABLE, APP_NAME, APP_SLUG, __version__
 
 ROOT = Path(__file__).resolve().parent
-PUBLIC_FILES = ["README.md", "CHANGELOG.md", "THIRD_PARTY_NOTICES.md", "启动线索记录器.cmd", "examples/Ar.example.txt"]
+PUBLIC_FILES = [
+    "README.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md",
+    "启动线索记录器.cmd",
+    "examples/Ar.example.txt",
+    "docs/images/ledger.png",
+    "docs/images/friend-details.png",
+    "docs/images/memo.png",
+]
 LEGACY_EXECUTABLES = ("ClueRecorder.exe", "EdremysClueRecorder.exe")
 RELEASE_PATTERNS = (
     "ClueRecorder-*-Windows.zip",

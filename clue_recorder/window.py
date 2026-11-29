@@ -88,14 +88,12 @@ class MainWindow(QMainWindow):
         central = QWidget()
         self.setCentralWidget(central)
         layout = QVBoxLayout(central)
-        layout.setContentsMargins(28, 24, 28, 14)
-        layout.setSpacing(18)
+        layout.setContentsMargins(20, 12, 20, 8)
+        layout.setSpacing(8)
         header = QHBoxLayout()
         titles = QVBoxLayout()
-        titles.setSpacing(5)
-        titles.addWidget(label("ARKNIGHTS  /  OFFLINE CLUE LEDGER", "eyebrow"))
+        titles.setSpacing(0)
         titles.addWidget(label(APP_NAME, "title"))
-        titles.addWidget(label("记住每一次往来，让下一份线索有个去处。"))
         header.addLayout(titles, 1)
         header.addWidget(button("＋ 新增好友", self.add_friend, name="primary", tip="Ctrl+N"))
         self.tools = QPushButton("备份与设置")
@@ -114,27 +112,28 @@ class MainWindow(QMainWindow):
         header.addWidget(self.tools)
         layout.addLayout(header)
 
-        stats = QHBoxLayout()
-        stats.setSpacing(12)
+        self.tabs = QTabWidget()
+        summary = QFrame()
+        summary.setObjectName("summaryStrip")
+        stats = QHBoxLayout(summary)
+        stats.setContentsMargins(12, 4, 12, 4)
+        stats.setSpacing(8)
         self.stat_values = []
         for title in ["活跃好友", "不活跃好友", "累计收到", "累计送出"]:
-            card = QFrame()
-            card.setObjectName("card")
-            card_layout = QVBoxLayout(card)
-            card_layout.setContentsMargins(18, 13, 18, 13)
-            card_layout.setSpacing(2)
-            card_layout.addWidget(label(title))
+            if self.stat_values:
+                divider = label("·")
+                stats.addWidget(divider)
+            stats.addWidget(label(title))
             value = label("0", "statValue")
-            card_layout.addWidget(value)
+            stats.addWidget(value)
             self.stat_values.append(value)
-            stats.addWidget(card)
-        layout.addLayout(stats)
+        summary.setToolTip("全部未归档好友的累计统计，不受搜索条件影响。")
+        self.tabs.setCornerWidget(summary, Qt.Corner.TopRightCorner)
 
-        self.tabs = QTabWidget()
         self.ledger_tab = QWidget()
         ledger = QVBoxLayout(self.ledger_tab)
-        ledger.setContentsMargins(0, 12, 0, 0)
-        ledger.setSpacing(12)
+        ledger.setContentsMargins(0, 8, 0, 0)
+        ledger.setSpacing(8)
         filters = QHBoxLayout()
         self.search = QLineEdit()
         self.search.setPlaceholderText("搜索好友昵称、UID 或备注…   Ctrl+F")
@@ -156,13 +155,16 @@ class MainWindow(QMainWindow):
         self.collapse = QCheckBox("折叠不活跃")
         self.collapse.setChecked(self.store.setting("collapse_inactive") == "1")
         self.collapse.toggled.connect(self.toggle_collapse)
+        self.compact = QCheckBox("紧凑行距")
+        self.compact.setChecked(self.store.setting("compact_rows", "1") == "1")
+        self.compact.toggled.connect(self.toggle_compact)
         filters.addWidget(self.search, 1)
         filters.addWidget(self.filter)
         filters.addWidget(self.collapse)
+        filters.addWidget(self.compact)
         filters.addWidget(button("刷新排序", self.refresh))
         ledger.addLayout(filters)
         self.rule_hint = label("")
-        ledger.addWidget(self.rule_hint)
 
         self.table = QTableWidget(0, 7)
         self.table.setObjectName("friendTable")
@@ -174,9 +176,9 @@ class MainWindow(QMainWindow):
         self.table.setShowGrid(False)
         self.table.setWordWrap(False)
         self.table.verticalHeader().hide()
-        self.table.verticalHeader().setDefaultSectionSize(43)
+        self.table.verticalHeader().setDefaultSectionSize(32)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        for column, width in [(1, 92), (2, 92), (3, 92), (4, 95), (5, 160), (6, 150)]:
+        for column, width in [(1, 110), (2, 92), (3, 92), (4, 95), (5, 160), (6, 150)]:
             self.table.setColumnWidth(column, width)
         self.table.horizontalHeader().setSectionsClickable(True)
         self.table.horizontalHeader().sectionClicked.connect(self.change_sort)
@@ -186,13 +188,20 @@ class MainWindow(QMainWindow):
         self.table.customContextMenuRequested.connect(self.context_menu)
         ledger.addWidget(self.table, 1)
         self.result_hint = label("")
-        ledger.addWidget(self.result_hint)
+        self.result_hint.setWordWrap(False)
+        self.rule_hint.setWordWrap(False)
+        information = QHBoxLayout()
+        information.addWidget(self.result_hint)
+        information.addStretch()
+        information.addWidget(self.rule_hint)
+        ledger.addLayout(information)
 
         action_card = QFrame()
         action_card.setObjectName("card")
         action_layout = QVBoxLayout(action_card)
-        action_layout.setContentsMargins(16, 12, 16, 14)
-        self.selection_hint = label("选中一位好友，开始记账", "sectionTitle")
+        action_layout.setContentsMargins(12, 7, 12, 9)
+        action_layout.setSpacing(5)
+        self.selection_hint = label("选中一位好友，开始记账", "selectionText")
         action_layout.addWidget(self.selection_hint)
         actions = QHBoxLayout()
         self.receive_button = button("收到 ＋1", lambda: self.quick_entry("receive"), name="receive")
@@ -221,7 +230,7 @@ class MainWindow(QMainWindow):
 
         memo_tab = QWidget()
         memo_layout = QVBoxLayout(memo_tab)
-        memo_layout.setContentsMargins(0, 16, 0, 0)
+        memo_layout.setContentsMargins(0, 8, 0, 0)
         memo_header = QHBoxLayout()
         memo_header.addWidget(label("总备忘录", "sectionTitle"))
         memo_header.addStretch()
@@ -286,9 +295,8 @@ class MainWindow(QMainWindow):
             ],
         ):
             widget.setText(f"{value:,}")
-        self.rule_hint.setText(
-            f"差值 = 收到 − 送出 · 正数优先回赠 · 超过 {self.store.threshold} 天无往来归入不活跃 · 统计不含已归档好友"
-        )
+        self.rule_hint.setText("差值 = 收到 − 送出 · 正数优先回赠")
+        self.rule_hint.setToolTip(f"超过 {self.store.threshold} 天无往来归入不活跃；统计不含已归档好友。")
         query = self.search.text().strip().casefold()
         mode = self.filter.currentData()
         chosen = []
@@ -349,7 +357,7 @@ class MainWindow(QMainWindow):
             cell.setFont(font)
             self.table.setItem(row, 0, cell)
             self.table.setSpan(row, 0, 1, 7)
-            self.table.setRowHeight(row, 36)
+            self.table.setRowHeight(row, 27 if self.compact.isChecked() else 34)
             row += 1
             if collapsed:
                 continue
@@ -395,7 +403,7 @@ class MainWindow(QMainWindow):
                         )
                     item.setToolTip(tip)
                     self.table.setItem(row, col, item)
-                self.table.setRowHeight(row, 43)
+                self.table.setRowHeight(row, 32 if self.compact.isChecked() else 43)
                 self._row_ids.append(f.id)
                 row += 1
         if not count:
@@ -407,9 +415,8 @@ class MainWindow(QMainWindow):
             self.select_friend(selected)
         self.table.verticalScrollBar().setValue(scroll)
         self.table.blockSignals(False)
-        self.result_hint.setText(
-            f"匹配 {len(chosen)} 位 · 差值总和 {sum(f.balance for f in current):+d} · 选中后在下方记账，连续操作始终绑定同一好友"
-        )
+        self.result_hint.setText(f"匹配 {len(chosen)} 位好友 · 差值总和 {sum(f.balance for f in current):+d}")
+        self.result_hint.setToolTip("选中好友后在下方记账；连续操作始终绑定同一位好友。")
         self.undo_button.setEnabled(any(not e["voided"] for e in self.store.entries()))
         self.update_selection()
 
@@ -436,6 +443,11 @@ class MainWindow(QMainWindow):
     @guarded
     def toggle_collapse(self, _checked=None):
         self.store.set_setting("collapse_inactive", "1" if self.collapse.isChecked() else "0")
+        self.refresh()
+
+    @guarded
+    def toggle_compact(self, _checked=None):
+        self.store.set_setting("compact_rows", "1" if self.compact.isChecked() else "0")
         self.refresh()
 
     def finish_sort(self):
@@ -619,6 +631,9 @@ class MainWindow(QMainWindow):
         self.collapse.blockSignals(True)
         self.collapse.setChecked(self.store.setting("collapse_inactive") == "1")
         self.collapse.blockSignals(False)
+        self.compact.blockSignals(True)
+        self.compact.setChecked(self.store.setting("compact_rows", "1") == "1")
+        self.compact.blockSignals(False)
         self.refresh()
         self.statusBar().showMessage(f"备份已恢复。恢复前的副本：{safety}", 14000)
 
