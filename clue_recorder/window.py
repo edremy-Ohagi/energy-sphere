@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 from . import APP_NAME, __version__
 from .dialogs import EntryDialog, FriendDialog, ImportDialog, KIND_NAMES, label
 from .domain import Friend, now
+from .history import RecentEntriesTab
 from .legacy import read_legacy
 from .storage import Store
 
@@ -228,8 +229,12 @@ class MainWindow(QMainWindow):
         ledger.addWidget(action_card)
         self.tabs.addTab(self.ledger_tab, "好友账本")
 
-        memo_tab = QWidget()
-        memo_layout = QVBoxLayout(memo_tab)
+        self.recent_tab = RecentEntriesTab(store)
+        self.recent_tab.friend_requested.connect(self.open_friend)
+        self.tabs.addTab(self.recent_tab, "近期往来")
+
+        self.memo_tab = QWidget()
+        memo_layout = QVBoxLayout(self.memo_tab)
         memo_layout.setContentsMargins(0, 8, 0, 0)
         memo_header = QHBoxLayout()
         memo_header.addWidget(label("总备忘录", "sectionTitle"))
@@ -247,7 +252,8 @@ class MainWindow(QMainWindow):
         memo_layout.addWidget(self.memo, 1)
         self.memo_count = label(f"{len(self.memo.toPlainText()):,} 字")
         memo_layout.addWidget(self.memo_count)
-        self.tabs.addTab(memo_tab, "总备忘录")
+        self.tabs.addTab(self.memo_tab, "总备忘录")
+        self.tabs.currentChanged.connect(self.tab_changed)
         layout.addWidget(self.tabs, 1)
 
         self.statusBar().showMessage("已保存到本地 · 双击好友查看详情，右键可设置好友状态")
@@ -417,7 +423,9 @@ class MainWindow(QMainWindow):
         self.table.blockSignals(False)
         self.result_hint.setText(f"匹配 {len(chosen)} 位好友 · 差值总和 {sum(f.balance for f in current):+d}")
         self.result_hint.setToolTip("选中好友后在下方记账；连续操作始终绑定同一位好友。")
-        self.undo_button.setEnabled(any(not e["voided"] for e in self.store.entries()))
+        entries = self.store.entries()
+        self.undo_button.setEnabled(any(not e["voided"] for e in entries))
+        self.recent_tab.set_entries(entries)
         self.update_selection()
 
     def update_selection(self):
@@ -463,9 +471,18 @@ class MainWindow(QMainWindow):
             self.refresh()
 
     def focus_search(self):
-        self.tabs.setCurrentIndex(0)
-        self.search.setFocus()
-        self.search.selectAll()
+        if self.tabs.currentWidget() is self.recent_tab:
+            search = self.recent_tab.search
+        else:
+            self.tabs.setCurrentWidget(self.ledger_tab)
+            search = self.search
+        search.setFocus()
+        search.selectAll()
+
+    @guarded
+    def tab_changed(self, _index):
+        if self.tabs.currentWidget() is self.recent_tab:
+            self.recent_tab.reload()
 
     @guarded
     def add_friend(self):
@@ -482,7 +499,11 @@ class MainWindow(QMainWindow):
         friend = self.selected_friend()
         if not friend:
             return
-        dialog = FriendDialog(self.store, friend, self)
+        self.open_friend(friend.id)
+
+    @guarded
+    def open_friend(self, friend_id):
+        dialog = FriendDialog(self.store, self.store.friend(friend_id), self)
         dialog.exec()
         self.refresh()
 

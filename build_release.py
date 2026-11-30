@@ -24,6 +24,7 @@ PUBLIC_FILES = [
     "docs/images/ledger.png",
     "docs/images/friend-details.png",
     "docs/images/memo.png",
+    "docs/images/recent-entries.png",
 ]
 LEGACY_EXECUTABLES = ("ClueRecorder.exe", "EdremysClueRecorder.exe")
 RELEASE_PATTERNS = (

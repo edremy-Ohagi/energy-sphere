@@ -246,7 +246,7 @@ class Store:
         return [
             dict(r)
             for r in self.conn.execute(
-                f"SELECT e.*,f.name FROM entries e JOIN friends f ON f.id=e.friend_id {where} "
+                f"SELECT e.*,f.name,f.uid FROM entries e JOIN friends f ON f.id=e.friend_id {where} "
                 "ORDER BY e.occurred_at DESC,e.id DESC",
                 params,
             )

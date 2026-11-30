@@ -65,6 +65,10 @@ def main():
             )
             first = first or friend_id
             store.add_entry(friend_id, "receive", 2, occurred_at=now() - timedelta(days=index % 8))
+        store.add_entry(first, "send", 1, note="回赠示例：已在游戏中送出。")
+        store.add_entry(first, "pair", 2, note="互送两轮，双方各两条。")
+        revoked = store.add_entry(first, "receive", 1, note="重复录入的示例，已撤销。")
+        store.void_entry(revoked)
         store.set_setting(
             "memo",
             "演示备忘录\n\n回赠计划\n· 优先查看差值为正的活跃好友。\n· 给好友送出线索后，及时点击“送出 ＋1”。\n\n日常检查\n· 用搜索框查找昵称、UID 或备注。\n· 定期创建完整备份，迁移时保留 data 文件夹。\n\n以上好友与记录均为虚构，仅用于文档截图。",
@@ -85,7 +89,10 @@ def main():
         app.processEvents()
         detail.grab().save(str(output / "friend-details.png"))
         detail.close()
-        window.tabs.setCurrentIndex(1)
+        window.tabs.setCurrentWidget(window.recent_tab)
+        app.processEvents()
+        window.grab().save(str(output / "recent-entries.png"))
+        window.tabs.setCurrentWidget(window.memo_tab)
         app.processEvents()
         window.grab().save(str(output / "memo.png"))
         window.close()
