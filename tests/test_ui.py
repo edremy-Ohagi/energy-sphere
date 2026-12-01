@@ -76,6 +76,67 @@ class UiTests(unittest.TestCase):
         self.app.processEvents()
         self.assertGreaterEqual(self.window.table.viewport().height(), 280)
 
+    def test_positive_rows_render_across_stripes_and_selection(self):
+        extra = self.store.save_friend("正差值示例", opening_received=1)
+        negative = self.store.save_friend("负差值示例", opening_sent=1)
+        self.window.refresh()
+        table = self.window.table
+
+        def backgrounds(friend_id):
+            self.window.select_friend(friend_id)
+            row = table.currentRow()
+            table.scrollToItem(table.item(row, 0))
+            table.clearSelection()
+            self.app.processEvents()
+            image = table.viewport().grab().toImage()
+            scale = image.devicePixelRatio()
+            return [
+                image.pixelColor(
+                    round((table.visualItemRect(table.item(row, column)).left() + 4) * scale),
+                    round(table.visualItemRect(table.item(row, column)).center().y() * scale),
+                ).name()
+                for column in range(table.columnCount())
+            ]
+
+        for friend_id in [self.ids["好友乙"], extra, self.ids["旧好友"]]:
+            self.assertEqual(backgrounds(friend_id), ["#edf8f1"] * 7)
+        for friend_id in [self.ids["好友甲"], negative]:
+            self.assertNotIn("#edf8f1", backgrounds(friend_id))
+        self.window.select_friend(extra)
+        self.app.processEvents()
+        rect = table.visualItemRect(table.item(table.currentRow(), 0))
+        image = table.viewport().grab().toImage()
+        scale = image.devicePixelRatio()
+        selected = image.pixelColor(round((rect.left() + 4) * scale), round(rect.center().y() * scale)).name()
+        self.assertEqual(selected, "#cfe8e1")
+        self.assertIn("原记录不活跃", self.store.friend(self.ids["旧好友"]).inactivity_reason())
+
+    def test_positive_rows_update_after_exchange_undo_and_opening_correction(self):
+        friend_id = self.ids["好友甲"]
+        self.window.select_friend(friend_id)
+
+        def is_highlighted():
+            self.window.select_friend(friend_id)
+            cell = self.window.table.item(self.window.table.currentRow(), 0)
+            return cell.background().style() != Qt.BrushStyle.NoBrush
+
+        self.assertFalse(is_highlighted())
+        self.window.receive_button.click()
+        self.assertTrue(is_highlighted())
+        self.window.pair_button.click()
+        self.assertTrue(is_highlighted())
+        self.window.send_button.click()
+        self.assertFalse(is_highlighted())
+        self.window.undo_button.click()
+        self.assertTrue(is_highlighted())
+        self.window.send_button.click()
+        self.window.send_button.click()
+        self.assertLess(self.store.friend(friend_id).balance, 0)
+        self.assertFalse(is_highlighted())
+        self.store.save_friend("好友甲", friend_id=friend_id, opening_received=5, opening_sent=2)
+        self.window.refresh()
+        self.assertTrue(is_highlighted())
+
     def test_filters_collapse_and_lost_relationship(self):
         self.window.collapse.setChecked(True)
         self.assertNotIn(self.ids["旧好友"], self.window._row_ids)

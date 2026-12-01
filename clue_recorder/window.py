@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
+    QStyledItemDelegate,
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
@@ -37,6 +38,7 @@ from .domain import Friend, now
 from .history import RecentEntriesTab
 from .legacy import read_legacy
 from .storage import Store
+from .style import POSITIVE_ROW_COLOR
 
 
 def guarded(method):
@@ -60,6 +62,16 @@ def button(text, callback, *, name="", tip=""):
         widget.setToolTip(tip)
     widget.clicked.connect(lambda _checked=False: callback())
     return widget
+
+
+class FriendItemDelegate(QStyledItemDelegate):
+    def paint(self, painter, option, index):
+        super().paint(painter, option, index)
+        # A stylesheet item border suppresses Qt's per-item background brush.
+        painter.save()
+        painter.setPen(QColor("#eef2f6"))
+        painter.drawLine(option.rect.bottomLeft(), option.rect.bottomRight())
+        painter.restore()
 
 
 class MainWindow(QMainWindow):
@@ -169,6 +181,7 @@ class MainWindow(QMainWindow):
 
         self.table = QTableWidget(0, 7)
         self.table.setObjectName("friendTable")
+        self.table.setItemDelegate(FriendItemDelegate(self.table))
         self.table.setHorizontalHeaderLabels(["好友", "UID", "累计收到", "累计送出", "差值 ↓", "最近往来", "状态"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
@@ -301,7 +314,7 @@ class MainWindow(QMainWindow):
             ],
         ):
             widget.setText(f"{value:,}")
-        self.rule_hint.setText("差值 = 收到 − 送出 · 正数优先回赠")
+        self.rule_hint.setText("差值 = 收到 − 送出 · 浅绿表示对方多给，可优先回赠")
         self.rule_hint.setToolTip(f"超过 {self.store.threshold} 天无往来归入不活跃；统计不含已归档好友。")
         query = self.search.text().strip().casefold()
         mode = self.filter.currentData()
@@ -385,6 +398,8 @@ class MainWindow(QMainWindow):
                 for col, value in enumerate(values):
                     item = QTableWidgetItem(value)
                     item.setData(Qt.ItemDataRole.UserRole, f.id)
+                    if f.balance > 0:
+                        item.setBackground(QColor(POSITIVE_ROW_COLOR))
                     if col in (2, 3, 4):
                         item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                     if col == 4:

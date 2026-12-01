@@ -3,6 +3,8 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPalette, QPen, QPixmap
 
+POSITIVE_ROW_COLOR = "#edf8f1"
+
 STYLE = """
 QWidget { font-family: 'Microsoft YaHei UI', 'Segoe UI'; font-size: 13px; color: #223247; }
 QMainWindow, QDialog { background: #f3f6fa; }
@@ -54,8 +56,10 @@ QTabBar::tab:hover { color: #137f75; }
 QTableWidget { background: white; alternate-background-color: #f9fbfd; border: 1px solid #e1e8f0;
     border-radius: 8px; gridline-color: #f0f3f7; selection-background-color: #dcefeb;
     selection-color: #173e3a; outline: none; }
-QTableWidget::item { padding: 3px 9px; border-bottom: 1px solid #eef2f6; }
+QTableWidget::item { padding: 3px 9px; }
+QDialog QTableWidget::item, QTableWidget#recentEntriesTable::item { border-bottom: 1px solid #eef2f6; }
 QTableWidget::item:selected { background: #dcefeb; color: #173e3a; }
+QTableWidget#friendTable::item:selected { background: #cfe8e1; }
 QHeaderView::section { background: #eef3f7; color: #5a6f84; padding: 8px 9px;
     border: none; border-bottom: 1px solid #dde5ee; font-weight: 700; }
 QStatusBar { background: #eaf0f5; color: #64778c; }
